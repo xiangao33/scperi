@@ -1,6 +1,13 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2023 BioX-NKU. Source attribution: src/NOTICE.md.
-"""Pretraining, joint optimization and native validation/checkpoint schedule."""
+"""Pretraining, joint optimization and native validation/checkpoint schedule.
+
+Validation monitors reconstruction MSE (weighted across all four routes
+during joint training), excluding KL and adversarial terms. Pretraining
+validation uses latent means; joint validation samples latents. Early
+stopping restores the best checkpoint; reaching an epoch budget keeps
+the final epoch. Prediction uses latent means.
+"""
 import os
 import time
 import logging
@@ -210,8 +217,8 @@ class TrainingSchedule:
                 time.sleep(0.01)
                 pbar.update(1)
                 pbar.set_postfix(
-                    train="{:.4f}".format(np.mean(pretrain_r_loss_val_)),
-                    val="{:.4f}".format(np.mean(pretrain_r_loss_)),
+                    train="{:.4f}".format(np.mean(pretrain_r_loss_)),
+                    val="{:.4f}".format(np.mean(pretrain_r_loss_val_)),
                 )
                 if self.early_stopping_R2R.early_stop:
                     my_logger.info(
@@ -282,8 +289,8 @@ class TrainingSchedule:
                 time.sleep(0.01)
                 pbar.update(1)
                 pbar.set_postfix(
-                    train="{:.4f}".format(np.mean(pretrain_a_loss_val_)),
-                    val="{:.4f}".format(np.mean(pretrain_a_loss_)),
+                    train="{:.4f}".format(np.mean(pretrain_a_loss_)),
+                    val="{:.4f}".format(np.mean(pretrain_a_loss_val_)),
                 )
                 if self.early_stopping_A2A.early_stop:
                     my_logger.info(
@@ -407,8 +414,8 @@ class TrainingSchedule:
                 time.sleep(0.01)
                 pbar.update(1)
                 pbar.set_postfix(
-                    train="{:.4f}".format(np.mean(train_loss_val_)),
-                    val="{:.4f}".format(np.mean(train_loss_)),
+                    train="{:.4f}".format(np.mean(train_loss_)),
+                    val="{:.4f}".format(np.mean(train_loss_val_)),
                 )
                 if self.early_stopping_all.early_stop:
                     my_logger.info(

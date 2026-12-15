@@ -32,7 +32,13 @@ def validate_split(split, n_cells):
     return dict(zip(("train", "validation", "test"), groups))
 
 def fit_statistics(rna, adt, train_ids):
-    """Fit on paired training cells; annotations are never read."""
+    """Fit on paired training cells; annotations are never read.
+
+    Panels rank absolute covariance divided by floored training standard
+    deviations. The RNA floor is max(0.05 * median(gene SD), 1e-4);
+    the protein SD floor is 1e-4. This attenuates low-variance genes
+    and is not identical to ranking absolute Pearson correlations.
+    """
     ids = np.asarray(train_ids, dtype=np.int64)
     mask = ~np.asarray(adt.var["is_control"], dtype=bool) if "is_control" in adt.var else np.ones(adt.n_vars, bool)
     if rna.n_vars < 64 or not mask.any():
